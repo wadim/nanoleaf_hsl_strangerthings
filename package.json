@@ -1,0 +1,23 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env index.mjs",
+    "start:cli": "node index.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "nanoleaf",
+    "hsl",
+    "strangerthings",
+    "led",
+    "tree"
+  ],
+  "author": "Wadim Grasza",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wadim/nanoleaf_hsl_strangerthings.git"
+  }
+}
