@@ -22,10 +22,14 @@ const LED_COUNT = Number(process.env.NANOLEAF_LED_COUNT ?? 250);
 // timing
 const FPS_MS = 100; // 10 fps
 const TRANSITION_DS = 1; // 100ms
-const LIGHTNING_INTERVAL_MS = Number(
-  process.env.LIGHTNING_INTERVAL_MS ?? 10000,
-);
+const LIGHTNING_MIN_MS = Number(process.env.LIGHTNING_MIN_MS ?? 5 * 60 * 1000); // 5 minutes
+const LIGHTNING_MAX_MS = Number(process.env.LIGHTNING_MAX_MS ?? 10 * 60 * 1000); // 10 minutes
 const BASE_LEVEL = Number(process.env.BASE_LEVEL ?? 1);
+
+// Get random lightning interval between min and max
+function getRandomLightningInterval() {
+  return LIGHTNING_MIN_MS + Math.random() * (LIGHTNING_MAX_MS - LIGHTNING_MIN_MS);
+}
 
 const PRESENCE_LEVEL = 2;
 const LEVELS = [
@@ -155,7 +159,8 @@ async function main() {
 
   let presence = {
     frac: Math.random(),
-    vFrac: (Math.random() > 0.5 ? 1 : -1) * 0.015,
+    targetFrac: Math.random(),
+    speed: 0.01 + Math.random() * 0.02, // random speed for variety
   };
 
   // GLOBAL LIGHTNING STATE
@@ -163,6 +168,7 @@ async function main() {
   // lightning = { phase, flashes[], burn }
 
   let lastLightningAt = Date.now();
+  let nextLightningInterval = getRandomLightningInterval();
 
   while (true) {
     frame++;
@@ -193,16 +199,17 @@ async function main() {
 
     /* ===== Presence ===== */
     if (presence) {
-      presence.frac += presence.vFrac;
-      if (presence.frac < 0) {
-        presence.frac = 0;
-        presence.vFrac *= -1;
-      } else if (presence.frac > 1) {
-        presence.frac = 1;
-        presence.vFrac *= -1;
+      // Move toward random target position
+      const diff = presence.targetFrac - presence.frac;
+      if (Math.abs(diff) < 0.02) {
+        // Reached target, pick a new random target
+        presence.targetFrac = Math.random();
+        presence.speed = 0.01 + Math.random() * 0.02; // vary speed each time
+      } else {
+        // Move toward target
+        presence.frac += Math.sign(diff) * presence.speed;
+        presence.frac = Math.max(0, Math.min(1, presence.frac));
       }
-
-      if (Math.random() < 0.0003) presence.vFrac *= -1;
 
       const coreRadius = 8;
       const haloRadius = 34;
@@ -242,7 +249,7 @@ async function main() {
 
     /* ===== GLOBAL LIGHTNING ===== */
     const now = Date.now();
-    if (!lightning && now - lastLightningAt >= LIGHTNING_INTERVAL_MS) {
+    if (!lightning && now - lastLightningAt >= nextLightningInterval) {
       lightning = {
         phase: 0,
         flashes: [
@@ -253,7 +260,8 @@ async function main() {
         burn: 1.0,
       };
       lastLightningAt = now;
-      log("⚡ GLOBAL LIGHTNING STRIKE");
+      nextLightningInterval = getRandomLightningInterval();
+      log(`⚡ GLOBAL LIGHTNING STRIKE (next in ${(nextLightningInterval / 60000).toFixed(1)} min)`);
     }
 
     if (lightning) {
