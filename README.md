@@ -5,9 +5,9 @@ Dynamic **Stranger Things–inspired** theme for **Nanoleaf Holiday String Light
 ## What it does
 
 - Multicolor “Stranger Things lights” base with subtle per-LED movement
-- A single moving **Presence** that moves left/right on a chosen tree level
+- A single moving **Presence** that wanders between random spots on a chosen tree level
 - A strong “halo” (local dimming) around Presence for contrast
-- Periodic lightning strikes (configurable)
+- Lightning strikes at random intervals (configurable)
 
 ## Requirements
 
@@ -38,7 +38,7 @@ The script reads these variables:
 Theme knobs:
 
 - `BASE_LEVEL` (optional): overall base brightness
-- `LIGHTNING_INTERVAL_MS` (optional): lightning cadence
+- `LIGHTNING_MIN_MS` / `LIGHTNING_MAX_MS` (optional): shortest and longest time between lightning strikes (default 5 to 10 minutes)
 
 ## Run
 
@@ -58,7 +58,7 @@ Stop with `Ctrl+C`.
 
 In `index.mjs`:
 
-- `LIGHTNING_INTERVAL_MS`: lightning cadence
+- `LIGHTNING_MIN_MS` / `LIGHTNING_MAX_MS`: lightning cadence
 - `BASE_LEVEL`: overall base brightness
 - `PRESENCE_LEVEL`: selects which `LEVELS` segment Presence uses
 
